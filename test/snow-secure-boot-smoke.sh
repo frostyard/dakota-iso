@@ -1,6 +1,6 @@
 #!/usr/bin/bash
 # Verify a freshly-built secure Snow ISO under Microsoft-enrolled Secure Boot.
-# This is live-media coverage only; encrypted installed-system E2E is Task 9.
+# This is live-media coverage only; firn owns secure installed-system E2E.
 set -euo pipefail
 
 ISO="${1:?Usage: snow-secure-boot-smoke.sh <snow-live.iso>}"

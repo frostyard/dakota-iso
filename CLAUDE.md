@@ -158,7 +158,7 @@ Debian-trusted shim → signed GRUB → Debian-signed kernel, includes MokManage
 and excludes the shim fallback binary. It requires hash-verified installer and
 Fisherman inputs, has a restrictive Snosi container policy, and never injects
 `root-mount-spec=LABEL=root` or secure root/LUKS kernel arguments. See
-`docs/snow-secure-media.md`; full installed-system E2E remains Task 9.
+`docs/snow-secure-media.md`; firn owns secure installed-system E2E.
 
 ### Live boot flow
 
@@ -488,25 +488,11 @@ podman run --rm -v /var/tmp/test:/work \
 
 ---
 
-## Snosi Task 9 external runners
+## Secure Snow responsibility boundary
 
-`test/bootc-secure-*-runner.sh` implements Dakota's side of Snosi's external
-secure install/update protocol. These runners are not general E2E recipes and
-must not be wired into CI before Task 10. They consume harness-owned
-`SNOSI_SECURE_OVMF_CODE`, `SNOSI_SECURE_OVMF_VARS`, `SNOSI_SECURE_TPM_STATE`,
-and `SNOSI_SECURE_TPM_SOCKET`; never replace those paths during an install.
-They run the reviewed `/usr/lib/snosi/fisherman` secure path, keep recovery
-bytes in mode-0600 `/run/snosi-task9` files only, and must never patch BLS or
-kernel arguments. There are no negative-fixture runners: Snosi's harness no
-longer requires them, and install-time refusal of a deliberately-broken image
-is knowingly unproven. Do not add a non-causal substitute — a negative test
-that cannot distinguish "refused for this reason" from "refused for any
-reason" reports green while the control is absent. The shim `Security
-Violation` proof in `test/snow-secure-boot-smoke.sh` is separate and unaffected.
-The fixture test is `tests/test_bootc_secure_runners.py`.
-The installer must use the composefs persistent `state/deploy/*/etc` path,
-never the legacy ostree deployment path. Recovery distinguishes TPM replacement
-from token rotation and proves the previous token is unavailable before markers.
+Dakota owns secure image construction and live-media enforcement validation.
+Firn owns secure bootc installation and installed-system E2E. The retired
+external adapter boundary is recorded in frostyard/core ADR-0031.
 
 ## R2 bucket management
 

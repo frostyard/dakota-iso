@@ -19,14 +19,10 @@ instead of the generic unsigned systemd-boot chain. It requires hash-verified
 reviewed installer and Fisherman inputs; rolling release aliases are refused.
 See [`docs/snow-secure-media.md`](docs/snow-secure-media.md).
 
-### Task 9 external runners
-
-`test/bootc-secure-*-runner.sh` supplies the external adapters consumed by
-Snosi's secure install and update harnesses. They are test-only: each validates
-the schema-1 recipe/state inputs, uses the harness-owned OVMF and swtpm paths,
-and exits `2` with `BLOCKED:` when a required secure ISO, signed mutation
-fixture, or host tool is unavailable. See `docs/snow-secure-media.md` for the
-commands and fixture test.
+Secure bootc installation and installed-system validation are owned by
+[firn](https://github.com/frostyard/firn). Dakota retains only secure image
+and live-media validation; see
+[frostyard/core ADR-0031](https://github.com/frostyard/core/blob/main/docs/adr/0031-retire-dakota-secure-bootc-installer.md).
 
 ## Variants
 

@@ -61,47 +61,13 @@ shim to report `Security Violation` or `Security Policy Violation`. The positive
 firmware boot and this negative rejection are the enforcement proof; `sbverify
 --list` is structural only. Missing ISO, firmware, or host tools is reported as
 `BLOCKED` (exit 2); a malformed image or a failed positive/negative proof is a
-failure. Full installed-system validation is Task 9.
+failure.
 
-## Task 9 runner adapters
-
-The external Snosi Task 9 harness invokes these test-only adapters directly:
-`test/bootc-secure-installer-runner.sh`,
-`test/bootc-secure-recovery-runner.sh`, and
-`test/bootc-secure-update-publish.sh`.
-
-There are no negative-fixture adapters. Snosi's harness no longer requires
-them, so proving the installer refuses a deliberately-broken image is not
-covered here. Note this is separate from the shim `Security Violation` proof
-above, which is unaffected and remains this media's enforcement evidence.
-
-They consume the exact `SNOSI_SECURE_OVMF_*` and `SNOSI_SECURE_TPM_*` state
-provided by Snosi. The installer starts only its live-media VM, invokes the
-reviewed `/usr/lib/snosi/fisherman` secure recipe with the immutable source and
-same-repository tracking tag, stages recovery bytes only under `/run`, and
-writes a test-only SSH drop-in with the supplied public key. It never mutates
-BLS entries or kernel arguments.
-
-The publisher uses `skopeo copy --all` to move the requested immutable digest
-to the tracking tag, rejects a no-op, verifies the resulting registry digest,
-and emits the supplied `N+1` or `N+2` marker. Negative runners are deliberately
-fail-closed: they execute a supplied causal signed fixture or mutation, or print
-`BLOCKED:` and exit 2 without a success marker. The recovery adapter replaces
-only its exclusively-owned stopped TPM state, re-enrolls the installed UKI PCR
-public key with the recovery credential, and stops its media VM and swtpm before
-returning.
-
-The installer must locate exactly one writable composefs deployment at
-`state/deploy/*/etc`; legacy `ostree/bootc/deploy` discovery is not accepted.
-Before opening it, and again through `cryptsetup status root` afterwards, the
-runner requires exactly one target LUKS backing device. Recovery cases are
-deliberately different: `tpm-replacement` recreates TPM state and proves an
-unattended installed boot reaches a recovery/stale-token failure before using
-the ISO; `recovery-reenrollment` preserves TPM state and proves the old TPM
-token is absent and a distinct new token exists after rotation.
-
-Run the always-runnable fixture layer without creating a cache:
-
-```bash
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v tests.test_bootc_secure_runners
-```
+Secure bootc installation and installed-system install-and-boot coverage now
+belong to [firn](https://github.com/frostyard/firn), including its
+[enforced-Secure-Boot E2E](https://github.com/frostyard/firn/blob/main/test/e2e-bootc-secure.sh)
+and the lab
+[`run-firn-install-tests` matrix](https://github.com/frostyard/lab/blob/main/argo/firn-install-test.yaml).
+Dakota's former external installer adapters were retired by
+[frostyard/core ADR-0031](https://github.com/frostyard/core/blob/main/docs/adr/0031-retire-dakota-secure-bootc-installer.md);
+the live-media enforcement proof above remains Dakota's responsibility.
